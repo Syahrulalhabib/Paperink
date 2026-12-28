@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "content": {
+      ".read": true,
+      ".write": "auth != null",
+      ".validate": "newData.hasChildren(['site', 'sections']) && newData.child('site').hasChildren(['title', 'whatsappNumber'])",
+      "site": {
+        "title": { ".validate": "newData.isString() && newData.val().length <= 200" },
+        "metaDescription": { ".validate": "newData.isString() && newData.val().length <= 500" },
+        "preloaderText": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "whatsappNumber": { ".validate": "newData.isString() && newData.val().matches(/^[0-9+\\-\\s]{8,25}$/)" },
+        "whatsappDefaultText": { ".validate": "newData.isString() && newData.val().length <= 500" }
+      }
+    }
+  }
+}

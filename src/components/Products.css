@@ -72,6 +72,10 @@
   position: absolute;
   top: 12px;
   left: 12px;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   background: rgba(26, 26, 26, 0.72);
   backdrop-filter: blur(6px);
   color: #ffffff;
@@ -90,6 +94,9 @@
   left: 50%;
   transform: translateX(-50%);
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: calc(100% - 20px);
   align-items: center;
   gap: 6px;
   z-index: 3;

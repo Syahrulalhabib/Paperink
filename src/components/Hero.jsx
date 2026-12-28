@@ -1,59 +1,20 @@
 import { useState, useEffect, useRef } from 'react';
+import { useData } from '../context/DataContext';
+import { sanitizeImageSrc, sanitizeCssUrl } from '../utils/sanitize';
+import { renderMultiline } from '../utils/icons';
 import './Hero.css';
 
-const HERO_SLIDES = [
-  {
-    id: 1,
-    src: '/images/banner/banner-hero.png',
-    alt: 'Paperink Official Corporate Merchandise Showcase',
-    isBanner: true,
-  },
-  {
-    id: 2,
-    src: '/images/tumbler/classic/classic.png',
-    alt: 'Classic Tumbler Custom Corporate',
-  },
-  {
-    id: 3,
-    src: '/images/tumbler/tumbler-sport-jumbo.jpg',
-    alt: 'Tumbler Sport Jumbo Corporate Gifting',
-  },
-  {
-    id: 4,
-    src: '/images/tumbler/tumbler-mug/tumbler-mug-1.png',
-    alt: 'Tumbler Mug Stainless Steel',
-  },
-  {
-    id: 5,
-    src: '/images/notebook/standard/notebook-1.png',
-    alt: 'Standard Corporate Notebook',
-  },
-  {
-    id: 6,
-    src: '/images/sticky-notes/sticky-notes-1.png',
-    alt: 'Sticky Notes Custom Set',
-  },
-  {
-    id: 7,
-    src: '/images/notebook/notebook-planer-maple.jpg',
-    alt: 'Notebook Planner Maple Series',
-  },
-  {
-    id: 8,
-    src: '/images/flashdisk/standard/flashdisk-2.png',
-    alt: 'Standard Custom Metal Flashdisk',
-  },
-  {
-    id: 9,
-    src: '/images/flashdisk/otg/flashdisk-otg-1.png',
-    alt: 'Flashdisk OTG Dual Port Corporate',
-  },
-];
-
 export default function Hero() {
+  const { data } = useData();
+  const hero = data.hero || {};
+  const slides = hero.slides || [];
+  const autoPlayMs = Math.max(1500, Number(hero.autoPlayMs) || 4000);
+
   const [currentIdx, setCurrentIdx] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [imgErrors, setImgErrors] = useState({});
+
+  const safeIdx = slides.length > 0 ? currentIdx % slides.length : 0;
 
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
@@ -61,20 +22,22 @@ export default function Hero() {
   const touchEndY = useRef(0);
 
   const prevSlide = () => {
-    setCurrentIdx((prev) => (prev === 0 ? HERO_SLIDES.length - 1 : prev - 1));
+    if (slides.length <= 1) return;
+    setCurrentIdx((prev) => (prev <= 0 ? slides.length - 1 : prev - 1));
   };
 
   const nextSlide = () => {
-    setCurrentIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+    if (slides.length <= 1) return;
+    setCurrentIdx((prev) => (prev + 1) % slides.length);
   };
 
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || slides.length <= 1) return;
     const timer = setInterval(() => {
-      setCurrentIdx((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 4000);
+      setCurrentIdx((prev) => (prev + 1) % slides.length);
+    }, autoPlayMs);
     return () => clearInterval(timer);
-  }, [isPaused]);
+  }, [isPaused, slides.length, autoPlayMs]);
 
   const handleTouchStart = (e) => {
     touchStartX.current = e.touches[0].clientX;
@@ -99,127 +62,155 @@ export default function Hero() {
     }
   };
 
+  const handleCtaClick = () => {
+    const target = (hero.ctaTarget || '#produk').trim();
+    if (target.startsWith('#')) {
+      const el = document.querySelector(target);
+      if (el) {
+        const navH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 80;
+        window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - navH, behavior: 'smooth' });
+      }
+    } else if (target.startsWith('http://') || target.startsWith('https://')) {
+      window.open(target, '_blank', 'noopener,noreferrer');
+    }
+  };
+
   return (
     <section className="hero" id="hero">
-      {/* 1. Photo Slider */}
-      <div
-        className="hero__slider-wrap"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-      >
+      {slides.length > 0 && (
         <div
-          className="hero-slider__track"
-          style={{ transform: `translateX(-${currentIdx * 100}%)` }}
+          className="hero__slider-wrap"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
         >
-          {HERO_SLIDES.map((slide, idx) => (
-            <div className="hero-slider__slide" key={slide.id}>
-              {/* Blurred backdrop only for non-banner square items */}
-              {!slide.isBanner && (
-                <div
-                  className="hero-slider__bg"
-                  style={{ backgroundImage: `url(${slide.src})` }}
-                  aria-hidden="true"
-                />
-              )}
-
-              {!imgErrors[slide.id] ? (
-                <picture className="hero-slider__picture">
-                  {slide.mobileSrc && (
-                    <source media="(max-width: 768px)" srcSet={slide.mobileSrc} />
+          <div
+            className="hero-slider__track"
+            style={{ transform: `translateX(-${safeIdx * 100}%)` }}
+          >
+            {slides.map((slide, idx) => {
+              const slideKey = slide.id || idx;
+              const src = sanitizeImageSrc(slide.src);
+              const bgCssUrl = sanitizeCssUrl(slide.src);
+              const mobileSrc = sanitizeImageSrc(slide.mobileSrc);
+              return (
+                <div className="hero-slider__slide" key={slideKey}>
+                  {!slide.isBanner && bgCssUrl && (
+                    <div
+                      className="hero-slider__bg"
+                      style={{ backgroundImage: `url("${bgCssUrl}")` }}
+                      aria-hidden="true"
+                    />
                   )}
-                  <img
-                    src={slide.src}
-                    alt={slide.alt}
-                    className={`hero-slider__img ${slide.isBanner ? 'hero-slider__img--banner' : 'hero-slider__img--square'}`}
-                    loading={idx === 0 ? 'eager' : 'lazy'}
-                    onError={() => setImgErrors((p) => ({ ...p, [slide.id]: true }))}
-                  />
-                </picture>
-              ) : (
-                <div className="hero-slider__fallback">
-                  <span>Paperink Merchandise</span>
+
+                  {src && !imgErrors[slideKey] ? (
+                    <picture className="hero-slider__picture">
+                      {mobileSrc && (
+                        <source media="(max-width: 768px)" srcSet={mobileSrc} />
+                      )}
+                      <img
+                        src={src}
+                        alt={slide.alt || 'Paperink Merchandise'}
+                        className={`hero-slider__img ${slide.isBanner ? 'hero-slider__img--banner' : 'hero-slider__img--square'}`}
+                        loading={idx === 0 ? 'eager' : 'lazy'}
+                        fetchPriority={idx === 0 ? 'high' : 'auto'}
+                        decoding={idx === 0 ? 'sync' : 'async'}
+                        onError={() => setImgErrors((p) => ({ ...p, [slideKey]: true }))}
+                      />
+                    </picture>
+                  ) : (
+                    <div className="hero-slider__fallback">
+                      <span>Paperink Merchandise</span>
+                    </div>
+                  )}
+
+                  {!slide.isBanner && <div className="hero-slider__overlay" />}
                 </div>
-              )}
+              );
+            })}
+          </div>
 
-              {!slide.isBanner && <div className="hero-slider__overlay" />}
-            </div>
-          ))}
+          {slides.length > 1 && (
+            <>
+              <button
+                type="button"
+                className="hero-slider__btn hero-slider__btn--prev"
+                onClick={(e) => { e.stopPropagation(); prevSlide(); }}
+                aria-label="Slide sebelumnya"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="hero-slider__btn hero-slider__btn--next"
+                onClick={(e) => { e.stopPropagation(); nextSlide(); }}
+                aria-label="Slide berikutnya"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+
+              <div className="hero-slider__dots">
+                {slides.map((slide, idx) => (
+                  <button
+                    key={slide.id || idx}
+                    type="button"
+                    className={`hero-slider__dot ${idx === safeIdx ? 'active' : ''}`}
+                    onClick={(e) => { e.stopPropagation(); setCurrentIdx(idx); }}
+                    aria-label={`Lihat slide ${idx + 1}`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
         </div>
+      )}
 
-        <button
-          type="button"
-          className="hero-slider__btn hero-slider__btn--prev"
-          onClick={(e) => { e.stopPropagation(); prevSlide(); }}
-          aria-label="Slide sebelumnya"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="15 18 9 12 15 6" />
-          </svg>
-        </button>
-        <button
-          type="button"
-          className="hero-slider__btn hero-slider__btn--next"
-          onClick={(e) => { e.stopPropagation(); nextSlide(); }}
-          aria-label="Slide berikutnya"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="9 18 15 12 9 6" />
-          </svg>
-        </button>
-
-        <div className="hero-slider__dots">
-          {HERO_SLIDES.map((slide, idx) => (
-            <button
-              key={slide.id}
-              type="button"
-              className={`hero-slider__dot ${idx === currentIdx ? 'active' : ''}`}
-              onClick={(e) => { e.stopPropagation(); setCurrentIdx(idx); }}
-              aria-label={`Lihat slide ${idx + 1}`}
-            />
-          ))}
-        </div>
-      </div>
-      {/* 2. Text Content (Underneath the banner slider) */}
       <div className="hero__content" id="hero-content">
         <div className="container">
-          <div className="hero__tag">
-            Supplier Merchandise Corporate
-          </div>
+          {hero.tag && (
+            <div className="hero__tag">
+              {hero.tag}
+            </div>
+          )}
 
           <h1 className="hero__headline">
-            All Your Merch,<br />
-            <em>All in One Place.</em>
+            {renderMultiline(hero.headlineLine1)}
+            {hero.headlineHighlight && (
+              <>
+                <br />
+                <em>{hero.headlineHighlight}</em>
+              </>
+            )}
           </h1>
 
-          <p className="hero__sub">
-            Penuhi kebutuhan corporate gifting dan promosi perusahaan Anda dalam satu pintu.
-            Mulai dari konsep, produksi, hingga pengemasan premium.
-          </p>
+          {hero.subtitle && (
+            <p className="hero__sub">
+              {renderMultiline(hero.subtitle)}
+            </p>
+          )}
 
-          <div className="hero__actions">
-            <button
-              type="button"
-              className="btn btn-xl hero__cta-btn"
-              onClick={() => {
-                const el = document.getElementById('produk');
-                if (el) {
-                  const navH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 80;
-                  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - navH, behavior: 'smooth' });
-                }
-              }}
-            >
-              <span>Lihat Koleksi</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m6 9 6 6 6-6"/>
-              </svg>
-            </button>
-          </div>
+          {hero.ctaLabel && (
+            <div className="hero__actions">
+              <button
+                type="button"
+                className="btn btn-xl hero__cta-btn"
+                onClick={handleCtaClick}
+              >
+                <span>{hero.ctaLabel}</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </section>
   );
 }
-

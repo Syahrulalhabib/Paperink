@@ -1,16 +1,21 @@
 import { useEffect } from 'react';
+import { useData } from '../context/DataContext';
+import { buildWaUrl } from '../data/defaultContent';
+import { sanitizeHref } from '../utils/sanitize';
 import './NotFound.css';
 
-const WA_URL = 'https://wa.me/6287800088006?text=Halo%20Paperink%2C%20saya%20membuka%20link%20yang%20tidak%20ditemukan%20dan%20ingin%20tanya%20merchandise.';
-
 export default function NotFound({ onGoHome }) {
+  const { data } = useData();
+  const site = data.site || {};
+  const waUrl = sanitizeHref(buildWaUrl(site.whatsappNumber, site.notFoundWaText));
+
   useEffect(() => {
     const originalTitle = document.title;
-    document.title = '404 - Halaman Tidak Ditemukan | Paperink Official';
+    document.title = `404 - ${site.notFoundTitle || 'Halaman Tidak Ditemukan'} | Paperink Official`;
     return () => {
       document.title = originalTitle;
     };
-  }, []);
+  }, [site.notFoundTitle]);
 
   const navigateToSection = (e, hash) => {
     e.preventDefault();
@@ -25,35 +30,35 @@ export default function NotFound({ onGoHome }) {
     <section className="notfound">
       <div className="container notfound__inner">
         <div className="notfound__card">
-          <span className="sec-tag notfound__tag">Error 404</span>
+          <span className="sec-tag notfound__tag">{site.notFoundTag || 'Error 404'}</span>
 
           <div className="notfound__glitch-wrap">
             <span className="notfound__number">404</span>
           </div>
 
-          <h1 className="notfound__title">Halaman Tidak Ditemukan</h1>
+          <h1 className="notfound__title">{site.notFoundTitle || 'Halaman Tidak Ditemukan'}</h1>
 
           <div className="notfound__actions">
             <button
               type="button"
-              onClick={() => onGoHome ? onGoHome() : (window.location.href = '/')}
+              onClick={() => (onGoHome ? onGoHome() : (window.location.href = '/'))}
               className="btn btn-accent btn-xl notfound__btn"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                <polyline points="9 22 9 12 15 12 15 22"/>
+                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
               </svg>
               Kembali ke Beranda
             </button>
 
             <a
-              href={WA_URL}
+              href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-outline notfound__btn"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
               </svg>
               Tanya via WhatsApp
             </a>
@@ -72,7 +77,7 @@ export default function NotFound({ onGoHome }) {
                 FAQ
               </a>
               <a href="#kontak" onClick={(e) => navigateToSection(e, '#kontak')} className="notfound__chip">
-                Kontak & Lokasi
+                Kontak &amp; Lokasi
               </a>
             </div>
           </div>

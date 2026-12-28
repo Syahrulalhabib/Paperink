@@ -41,4 +41,7 @@ desktop.ini
 *.njsproj
 *.sln
 *.sw?
+# Graphify
+graphify-out/
+
 

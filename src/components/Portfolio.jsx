@@ -1,40 +1,35 @@
 import { useState } from 'react';
 import { useScrollReveal } from '../hooks/useScrollReveal';
+import { useData } from '../context/DataContext';
+import { sanitizeImageSrc, sanitizeHref, syncPortfolioTabs } from '../utils/sanitize';
+import { renderMultiline } from '../utils/icons';
 import './Portfolio.css';
-
-const tabs = ['Semua', 'Tumbler', 'Notebook & Pen', 'Sticky Notes', 'Flashdisk'];
-
-const items = [
-  { id: 1, img: '/images/portfolio/portfolio-toyota-notebook.jpg',    label: 'Custom Leather Agenda',                      tab: 'Notebook & Pen' },
-  { id: 2, img: '/images/portfolio/tumbler-sakura-led.jpg',            label: 'Vacuum Flask Sakura Bamboo Lid',              tab: 'Tumbler' },
-  { id: 3, img: '/images/sticky-notes/sticky-notes-4.png',             label: 'Custom Memo Sticky Notes Pad',              tab: 'Sticky Notes' },
-  { id: 4, img: '/images/portfolio/portfolio-mercure-flashdisk.jpg',   label: 'Metal Keychain Flashdisk',                  tab: 'Flashdisk' },
-  { id: 5, img: '/images/portfolio/tumbler-sport-metalic.jpg',         label: 'Tumbler Sport Carabiner Series',            tab: 'Tumbler' },
-  { id: 6, img: '/images/portfolio/leather-personal-notebook.jpg',     label: 'Personal PU Leather Agenda + Pen',          tab: 'Notebook & Pen' },
-  { id: 7, img: '/images/sticky-notes/sticky-notes-5.png',             label: 'Executive Sticky Notes Booklet',            tab: 'Sticky Notes' },
-  { id: 8, img: '/images/flashdisk/otg/flashdisk-otg-2.png',           label: 'Flashdisk Dual OTG Swivel 64GB',            tab: 'Flashdisk' },
-];
 
 const ImgIcon = () => (
   <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+    <rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" />
   </svg>
 );
 
 function PortfolioItem({ item }) {
+  const safeSrc = sanitizeImageSrc(item.img);
   return (
     <div className="portfolio-item">
-      <img
-        src={item.img}
-        alt={item.label}
-        className="portfolio-item__img"
-        loading="lazy"
-        onError={e => {
-          e.currentTarget.style.display = 'none';
-          e.currentTarget.nextElementSibling.classList.add('show');
-        }}
-      />
-      <div className="portfolio-item__fallback">
+      {safeSrc ? (
+        <img
+          src={safeSrc}
+          alt={item.label}
+          className="portfolio-item__img"
+          loading="lazy"
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
+            if (e.currentTarget.nextElementSibling) {
+              e.currentTarget.nextElementSibling.classList.add('show');
+            }
+          }}
+        />
+      ) : null}
+      <div className={`portfolio-item__fallback${!safeSrc ? ' show' : ''}`}>
         <ImgIcon />
         <span>{item.label}</span>
       </div>
@@ -44,24 +39,36 @@ function PortfolioItem({ item }) {
 }
 
 export default function Portfolio() {
+  const { data } = useData();
+  const portfolio = data.portfolio || {};
+  const rawTabs = portfolio.tabs || [];
+  const items = portfolio.items || [];
+  const igCard = portfolio.igCard || {};
+
+  const tabs = ['Semua', ...syncPortfolioTabs(rawTabs, items)];
+
   const [active, setActive] = useState('Semua');
+  const activeTab = tabs.includes(active) ? active : 'Semua';
   const headRef = useScrollReveal();
-  const filtered = active === 'Semua' ? items : items.filter(i => i.tab === active);
+  const filtered = activeTab === 'Semua'
+    ? items
+    : items.filter((i) => (i?.tab || '').trim().toLowerCase() === activeTab.toLowerCase());
 
   return (
     <section className="section portfolio" id="portofolio">
       <div className="container">
         <div className="sec-head reveal" ref={headRef}>
-          <div className="sec-tag">Portofolio</div>
-          <h2 className="sec-title">Karya yang Sudah Kami Buat</h2>
-          <p className="sec-sub">Koleksi hasil produksi merchandise corporate untuk berbagai event dan kebutuhan promosi perusahaan.</p>
+          {portfolio.tag && <div className="sec-tag">{portfolio.tag}</div>}
+          <h2 className="sec-title">{renderMultiline(portfolio.title)}</h2>
+          {portfolio.subtitle && <p className="sec-sub">{renderMultiline(portfolio.subtitle)}</p>}
         </div>
 
         <div className="portfolio__tabs">
-          {tabs.map(t => (
+          {tabs.map((t) => (
             <button
               key={t}
-              className={`portfolio__tab${active === t ? ' active' : ''}`}
+              type="button"
+              className={`portfolio__tab${activeTab === t ? ' active' : ''}`}
               onClick={() => setActive(t)}
             >
               {t}
@@ -69,30 +76,31 @@ export default function Portfolio() {
           ))}
         </div>
 
-        <div className={`portfolio__grid${active === 'Semua' ? ' portfolio__grid--featured' : ''}`}>
-          {filtered.map(item => (
-            <PortfolioItem key={item.id} item={item} />
+        <div className={`portfolio__grid${activeTab === 'Semua' ? ' portfolio__grid--featured' : ''}`}>
+          {filtered.map((item, idx) => (
+            <PortfolioItem key={item.id || `${item.label}-${idx}`} item={item} />
           ))}
-          <a
-            href="https://www.instagram.com/paperinkofficial_"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="portfolio-item portfolio-item--cta"
-            aria-label="Lihat portofolio lengkap di Instagram @paperinkofficial_"
-          >
-            <div className="portfolio-item__cta-content">
-              <div className="portfolio-item__cta-icon">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
-                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
-                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
-                </svg>
+          {igCard.enabled !== false && (
+            <a
+              href={sanitizeHref(igCard.href)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="portfolio-item portfolio-item--cta"
+            >
+              <div className="portfolio-item__cta-content">
+                <div className="portfolio-item__cta-icon">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                  </svg>
+                </div>
+                {igCard.tag && <span className="portfolio-item__cta-tag">{igCard.tag}</span>}
+                {igCard.title && <span className="portfolio-item__cta-title">{igCard.title}</span>}
+                {igCard.handle && <span className="portfolio-item__cta-link">{igCard.handle} &rarr;</span>}
               </div>
-              <span className="portfolio-item__cta-tag">Instagram</span>
-              <span className="portfolio-item__cta-title">Lihat Koleksi Lengkap</span>
-              <span className="portfolio-item__cta-link">@paperinkofficial_ &rarr;</span>
-            </div>
-          </a>
+            </a>
+          )}
         </div>
       </div>
     </section>

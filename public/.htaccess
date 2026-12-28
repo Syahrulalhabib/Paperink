@@ -6,27 +6,33 @@ DirectoryIndex index.html
 
 # 3. Blokir akses ke file sensitif / tersembunyi (.git, .env, .htaccess, dll.)
 <FilesMatch "^\.">
-  Order allow,deny
-  Deny from all
+  Require all denied
 </FilesMatch>
 
-# 4. Routing Single Page Application (SPA)
+# 4. Security Headers & Larang Indexing Halaman Admin
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  SetEnvIf Request_URI "^/admin" IS_ADMIN_ROUTE=1
+  Header always set X-Robots-Tag "noindex, nofollow, noarchive" env=IS_ADMIN_ROUTE
+  Header always set Cache-Control "no-store, no-cache, must-revalidate" env=IS_ADMIN_ROUTE
+</IfModule>
+
+# 5. Routing Single Page Application (SPA)
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
   RewriteRule ^index\.html$ - [L]
 
-  # Jika request merupakan file fisik yang nyata ada (misal /assets/index-xxx.js atau /images/logo.svg)
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
 
-  # Jika bukan file fisik (misal /assets/, /produk, /halaman-tidak-ada, dll.),
-  # rewrite ke index.html agar ditangani oleh router React dan menampilkan halaman 404
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteRule . /index.html [L]
 </IfModule>
 
-# 5. Fallback Error Documents ke index.html untuk 404/403
+# 6. Fallback Error Documents ke index.html untuk 404/403
 ErrorDocument 403 /index.html
 ErrorDocument 404 /index.html
-

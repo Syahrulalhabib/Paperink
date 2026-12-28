@@ -111,7 +111,7 @@
 }
 .footer__store-handle {
   font-size: 0.72rem;
-  color: var(--grey-400);
+  color: var(--grey-500);
   line-height: 1.2;
   margin-top: 2px;
   overflow: hidden;
@@ -164,7 +164,7 @@
   justify-content: center;
   text-align: center;
 }
-.footer__copy { font-size: 0.8rem; color: var(--grey-400); }
+.footer__copy { font-size: 0.8rem; color: var(--grey-500); }
 
 @media (max-width: 1024px) {
   .footer__main {

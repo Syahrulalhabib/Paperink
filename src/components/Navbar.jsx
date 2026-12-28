@@ -1,31 +1,26 @@
 import { useEffect, useState, useRef } from 'react';
 import useDarkMode from '../hooks/useDarkMode';
+import { defaultContent } from '../data/defaultContent';
+import { sanitizeHref } from '../utils/sanitize';
 import './Navbar.css';
-
-const links = [
-  { href: '#produk',     label: 'Produk' },
-  { href: '#portofolio', label: 'Portofolio' },
-  { href: '#faq',        label: 'FAQ' },
-  { href: '#kontak',     label: 'Kontak' },
-];
 
 const SunIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="5"/>
-    <line x1="12" y1="1" x2="12" y2="3"/>
-    <line x1="12" y1="21" x2="12" y2="23"/>
-    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-    <line x1="1" y1="12" x2="3" y2="12"/>
-    <line x1="21" y1="12" x2="23" y2="12"/>
-    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+    <circle cx="12" cy="12" r="5" />
+    <line x1="12" y1="1" x2="12" y2="3" />
+    <line x1="12" y1="21" x2="12" y2="23" />
+    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+    <line x1="1" y1="12" x2="3" y2="12" />
+    <line x1="21" y1="12" x2="23" y2="12" />
+    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
   </svg>
 );
 
 const MoonIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
   </svg>
 );
 
@@ -49,6 +44,10 @@ export default function Navbar({ onNavigate }) {
   const [dark, toggleDark] = useDarkMode();
   const navRef = useRef(null);
 
+  const links = defaultContent.navbar.links;
+  const logoLight = '/images/logo.svg';
+  const logoDark = '/images/logo-dark.svg';
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -57,8 +56,6 @@ export default function Navbar({ onNavigate }) {
 
   useEffect(() => {
     if (!open) return;
-
-    // Lock body scroll on mobile while menu is open
     document.body.style.overflow = 'hidden';
 
     const onKeyDown = (e) => {
@@ -79,16 +76,23 @@ export default function Navbar({ onNavigate }) {
   }, [open]);
 
   const go = (e, href) => {
+    const safeHref = sanitizeHref(href);
+    if (!safeHref.startsWith('#')) {
+      setOpen(false);
+      document.body.style.overflow = '';
+      return;
+    }
+
     e.preventDefault();
     setOpen(false);
     document.body.style.overflow = '';
 
-    const el = document.querySelector(href);
+    const el = document.querySelector(safeHref);
     if (!el) {
       if (onNavigate) {
-        onNavigate(href);
+        onNavigate(safeHref);
       } else {
-        window.location.href = href === '#hero' ? '/' : `/${href}`;
+        window.location.href = safeHref === '#hero' ? '/' : `/${safeHref}`;
       }
       return;
     }
@@ -110,23 +114,28 @@ export default function Navbar({ onNavigate }) {
     <>
       <header ref={navRef} className={`navbar${scrolled ? ' navbar--scrolled' : ''}`}>
         <div className="container navbar__inner">
-          <a href="#hero" className="navbar__logo" onClick={e => go(e, '#hero')}>
+          <a href="#hero" className="navbar__logo" onClick={(e) => go(e, '#hero')}>
             <img
-              src="/images/logo.svg"
+              src={logoLight}
               alt="Paperink Official"
               className={`navbar__logo-img${dark ? ' navbar__logo-img--hidden' : ''}`}
             />
             <img
-              src="/images/logo-dark.svg"
+              src={logoDark}
               alt="Paperink Official"
               className={`navbar__logo-img navbar__logo-img--dark${!dark ? ' navbar__logo-img--hidden' : ''}`}
             />
-            <span className="navbar__logo-text" style={{ display: 'none' }}>Paperink<em>Official</em></span>
+            <span className="navbar__logo-text" style={{ display: 'none' }}>PaperinkOfficial</span>
           </a>
 
           <nav className="navbar__nav" aria-label="Main navigation">
-            {links.map(l => (
-              <a key={l.href} href={l.href} className="navbar__link" onClick={e => go(e, l.href)}>
+            {links.map((l, idx) => (
+              <a
+                key={l.id || `${l.href}-${idx}`}
+                href={sanitizeHref(l.href)}
+                className="navbar__link"
+                onClick={(e) => go(e, l.href)}
+              >
                 {l.label}
               </a>
             ))}
@@ -137,7 +146,7 @@ export default function Navbar({ onNavigate }) {
           <button
             type="button"
             className={`navbar__burger${open ? ' active' : ''}`}
-            onClick={() => setOpen(p => !p)}
+            onClick={() => setOpen((p) => !p)}
             aria-label={open ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
             aria-expanded={open}
             aria-controls="navbarMobileMenu"
@@ -147,8 +156,13 @@ export default function Navbar({ onNavigate }) {
         </div>
 
         <div id="navbarMobileMenu" className={`navbar__mobile${open ? ' open' : ''}`}>
-          {links.map(l => (
-            <a key={l.href} href={l.href} className="navbar__mobile-link" onClick={e => go(e, l.href)}>
+          {links.map((l, idx) => (
+            <a
+              key={l.id || `${l.href}-${idx}`}
+              href={sanitizeHref(l.href)}
+              className="navbar__mobile-link"
+              onClick={(e) => go(e, l.href)}
+            >
               {l.label}
             </a>
           ))}
@@ -169,7 +183,6 @@ export default function Navbar({ onNavigate }) {
         </div>
       </header>
 
-      {/* Backdrop overlay for mobile drawer — outside header to escape backdrop-filter containing block */}
       <div
         className={`navbar__backdrop${open ? ' open' : ''}`}
         onClick={() => setOpen(false)}
@@ -178,5 +191,3 @@ export default function Navbar({ onNavigate }) {
     </>
   );
 }
-
-

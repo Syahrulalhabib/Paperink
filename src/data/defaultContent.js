@@ -1,0 +1,241 @@
+export function buildWaUrl(number, message = '') {
+  const digits = String(number || '6287800088006').replace(/\D/g, '') || '6287800088006';
+  const normalized = digits.startsWith('0') ? `62${digits.slice(1)}` : digits;
+  const trimmedMsg = String(message || '').trim();
+  if (!trimmedMsg) return `https://wa.me/${normalized}`;
+  return `https://wa.me/${normalized}?text=${encodeURIComponent(trimmedMsg)}`;
+}
+
+export const defaultContent = {
+  site: {
+    title: 'Paperink Official | Supplier Merchandise Corporate',
+    metaDescription: 'Paperink — Supplier Merchandise Corporate. Solusi satu pintu dari konsep hingga pengemasan premium.',
+    preloaderText: 'Supplier Merchandise Corporate',
+    logoLight: '/images/logo.svg',
+    logoDark: '/images/logo-dark.svg',
+    logoText: 'PaperinkOfficial',
+    whatsappNumber: '6287800088006',
+    whatsappDefaultText: 'Halo Paperink, saya ingin tanya mengenai merchandise custom.',
+    showWaFloat: true,
+    notFoundTag: 'Error 404',
+    notFoundTitle: 'Halaman Tidak Ditemukan',
+    notFoundWaText: 'Halo Paperink, saya membuka link yang tidak ditemukan dan ingin tanya merchandise.',
+  },
+  sections: {
+    hero: true,
+    values: true,
+    products: true,
+    portfolio: true,
+    stats: true,
+    faq: true,
+    ctaBanner: true,
+  },
+  navbar: {
+    links: [
+      { id: 'nav-produk', label: 'Produk', href: '#produk' },
+      { id: 'nav-portofolio', label: 'Portofolio', href: '#portofolio' },
+      { id: 'nav-faq', label: 'FAQ', href: '#faq' },
+      { id: 'nav-kontak', label: 'Kontak', href: '#kontak' },
+    ],
+  },
+  hero: {
+    autoPlayMs: 4000,
+    slides: [
+      { id: 'hero-1', src: '/images/banner/banner-hero.webp', mobileSrc: '', alt: 'Paperink Official Corporate Merchandise Showcase', isBanner: true },
+      { id: 'hero-2', src: '/images/tumbler/classic/classic.webp', mobileSrc: '', alt: 'Classic Tumbler Custom Corporate', isBanner: false },
+      { id: 'hero-3', src: '/images/tumbler/tumbler-sport-jumbo.webp', mobileSrc: '', alt: 'Tumbler Sport Jumbo Corporate Gifting', isBanner: false },
+      { id: 'hero-4', src: '/images/tumbler/tumbler-mug/tumbler-mug-1.webp', mobileSrc: '', alt: 'Tumbler Mug Stainless Steel', isBanner: false },
+      { id: 'hero-5', src: '/images/notebook/standard/notebook-1.webp', mobileSrc: '', alt: 'Standard Corporate Notebook', isBanner: false },
+      { id: 'hero-6', src: '/images/sticky-notes/sticky-notes-1.webp', mobileSrc: '', alt: 'Sticky Notes Custom Set', isBanner: false },
+      { id: 'hero-7', src: '/images/notebook/notebook-planer-maple.webp', mobileSrc: '', alt: 'Notebook Planner Maple Series', isBanner: false },
+      { id: 'hero-8', src: '/images/flashdisk/standard/flashdisk-2.webp', mobileSrc: '', alt: 'Standard Custom Metal Flashdisk', isBanner: false },
+      { id: 'hero-9', src: '/images/flashdisk/otg/flashdisk-otg-1.webp', mobileSrc: '', alt: 'Flashdisk OTG Dual Port Corporate', isBanner: false },
+    ],
+    tag: 'Supplier Merchandise Corporate',
+    headlineLine1: 'All Your Merch,',
+    headlineHighlight: 'All in One Place.',
+    subtitle: 'Penuhi kebutuhan corporate gifting dan promosi perusahaan Anda dalam satu pintu. Mulai dari konsep, produksi, hingga pengemasan premium.',
+    ctaLabel: 'Lihat Koleksi',
+    ctaTarget: '#produk',
+  },
+  values: {
+    tag: 'Keunggulan Kami',
+    title: 'Solusi Merchandise Corporate\ndalam Satu Pintu',
+    subtitle: 'Penuhi kebutuhan corporate gifting dan promosi perusahaan Anda dengan mudah.',
+    items: [
+      {
+        id: 'val-1',
+        icon: 'home',
+        title: 'Satu Pintu, Tanpa Ribet',
+        desc: 'Dari konsep, produksi, hingga pengemasan premium — semua ditangani oleh satu tim.',
+      },
+      {
+        id: 'val-2',
+        icon: 'clock',
+        title: 'Proses Transparan & Tepat Waktu',
+        desc: 'Merchandise kustom berkualitas tinggi dengan proses yang jelas dan pengiriman sesuai deadline event.',
+      },
+      {
+        id: 'val-3',
+        icon: 'monitor',
+        title: 'Konsistensi Identitas Brand',
+        desc: 'Hemat waktu dan biaya dengan layanan merchandise lengkap yang menjaga konsistensi brand perusahaan Anda.',
+      },
+    ],
+  },
+  products: {
+    tag: 'Koleksi Produk',
+    title: 'Merchandise untuk Setiap\nKebutuhan Corporate',
+    subtitle: 'Dari kebutuhan kantor harian hingga souvenir event — semua bisa dikustomisasi dengan identitas brand perusahaan Anda.',
+    ctaLabel: 'Minta Katalog Lengkap & Penawaran',
+    ctaWaText: 'Halo Paperink, saya ingin meminta katalog lengkap dan penawaran harga merchandise corporate.',
+    items: [
+      {
+        id: 'prod-1',
+        name: 'Tumbler',
+        cat: 'Drinkware',
+        variants: 'Vacuum Flask · Classic · Tumbler Mug · Tyisoo · Sport Jumbo',
+        slides: [
+          { id: 'p1-s1', src: '/images/tumbler/vacuum-flask/vacuum-flask.webp', label: 'Vacuum Flask' },
+          { id: 'p1-s2', src: '/images/tumbler/classic/classic.webp', label: 'Tumbler Classic' },
+          { id: 'p1-s3', src: '/images/tumbler/tumbler-mug/tumbler-mug-1.webp', label: 'Tumbler Mug' },
+          { id: 'p1-s4', src: '/images/tumbler/tumbler-tyisoo-600.webp', label: 'Tumbler Tyisoo 600' },
+          { id: 'p1-s5', src: '/images/tumbler/tumbler-sport-jumbo.webp', label: 'Tumbler Sport Jumbo 800' },
+        ],
+      },
+      {
+        id: 'prod-2',
+        name: 'Notebook & Pen',
+        cat: 'Alat Tulis & Kantor',
+        variants: 'Notebook · Notebook & Pen Set · Planer Wood',
+        slides: [
+          { id: 'p2-s1', src: '/images/notebook/standard/notebook-1.webp', label: 'Notebook Standar #1' },
+          { id: 'p2-s2', src: '/images/notebook/standard/notebook-2.webp', label: 'Notebook Standar #2' },
+          { id: 'p2-s3', src: '/images/notebook/with-pen/notebook-pen-1.webp', label: 'Notebook & Pen Set' },
+          { id: 'p2-s4', src: '/images/notebook/notebook-planer-maple.webp', label: 'Notebook Planer Maple Wood' },
+          { id: 'p2-s5', src: '/images/notebook/basic-notebook-pu.webp', label: 'Basic Notebook PU Leather' },
+        ],
+      },
+      {
+        id: 'prod-3',
+        name: 'Sticky Notes',
+        cat: 'Alat Tulis & Kantor',
+        variants: 'Custom Sticky Notes',
+        slides: [
+          { id: 'p3-s1', src: '/images/sticky-notes/sticky-notes-1.webp', label: 'Sticky Notes Pad #1' },
+          { id: 'p3-s2', src: '/images/sticky-notes/sticky-notes-2.webp', label: 'Sticky Notes Pad #2' },
+          { id: 'p3-s3', src: '/images/sticky-notes/sticky-notes-3.webp', label: 'Sticky Notes Pastel #3' },
+        ],
+      },
+      {
+        id: 'prod-4',
+        name: 'Flashdisk',
+        cat: 'Elektronik & Gadget',
+        variants: 'Standard USB · Dual OTG',
+        slides: [
+          { id: 'p4-s1', src: '/images/flashdisk/standard/flashdisk-1.webp', label: 'Flashdisk Standard #1' },
+          { id: 'p4-s2', src: '/images/flashdisk/standard/flashdisk-2.webp', label: 'Flashdisk Standard #2' },
+          { id: 'p4-s3', src: '/images/flashdisk/otg/flashdisk-otg-1.webp', label: 'Flashdisk Dual OTG' },
+        ],
+      },
+    ],
+  },
+  portfolio: {
+    tag: 'Portofolio',
+    title: 'Karya yang Sudah Kami Buat',
+    subtitle: 'Koleksi hasil produksi merchandise corporate untuk berbagai event dan kebutuhan promosi perusahaan.',
+    tabs: ['Tumbler', 'Notebook & Pen', 'Sticky Notes', 'Flashdisk'],
+    items: [
+      { id: 'port-1', img: '/images/portfolio/portfolio-toyota-notebook.webp', label: 'Custom Leather Agenda', tab: 'Notebook & Pen' },
+      { id: 'port-2', img: '/images/portfolio/tumbler-sakura-led.webp', label: 'Vacuum Flask Sakura Bamboo Lid', tab: 'Tumbler' },
+      { id: 'port-3', img: '/images/sticky-notes/sticky-notes-4.webp', label: 'Custom Memo Sticky Notes Pad', tab: 'Sticky Notes' },
+      { id: 'port-4', img: '/images/portfolio/portfolio-mercure-flashdisk.webp', label: 'Metal Keychain Flashdisk', tab: 'Flashdisk' },
+      { id: 'port-5', img: '/images/portfolio/tumbler-sport-metalic.webp', label: 'Tumbler Sport Carabiner Series', tab: 'Tumbler' },
+      { id: 'port-6', img: '/images/portfolio/leather-personal-notebook.webp', label: 'Personal PU Leather Agenda + Pen', tab: 'Notebook & Pen' },
+      { id: 'port-7', img: '/images/sticky-notes/sticky-notes-5.webp', label: 'Executive Sticky Notes Booklet', tab: 'Sticky Notes' },
+      { id: 'port-8', img: '/images/flashdisk/otg/flashdisk-otg-2.webp', label: 'Flashdisk Dual OTG Swivel 64GB', tab: 'Flashdisk' },
+    ],
+    igCard: {
+      enabled: true,
+      tag: 'Instagram',
+      title: 'Lihat Koleksi Lengkap',
+      handle: '@paperinkofficial_',
+      href: 'https://www.instagram.com/paperinkofficial_',
+    },
+  },
+  stats: {
+    tag: 'Mengapa Kami',
+    title: 'Mitra Terpercaya\nuntuk Setiap Kebutuhan Corporate',
+    subtitle: 'Solusi corporate gifting dan promosi perusahaan yang lengkap, transparan, dan tepat waktu.',
+    ticker: [
+      { id: 'st-1', num: 'Satu Pintu', label: 'Konsep → Produksi → Pengemasan' },
+      { id: 'st-2', num: 'Kustom', label: 'Cetak Logo Perusahaan' },
+      { id: 'st-3', num: 'Berkualitas', label: 'Merchandise Premium' },
+      { id: 'st-4', num: 'Transparan', label: 'Proses & Update Berkala' },
+      { id: 'st-5', num: 'Tepat Waktu', label: 'Sesuai Deadline Event' },
+      { id: 'st-6', num: 'Efisien', label: 'Hemat Waktu & Biaya' },
+    ],
+  },
+  faq: {
+    tag: 'FAQ',
+    title: 'Pertanyaan yang Sering Ditanyakan',
+    items: [
+      {
+        id: 'faq-1',
+        q: 'Apakah semua produk bisa dikustomisasi logo?',
+        a: 'Bisa. Semua produk Paperink Official dapat dikustomisasi dengan identitas brand Anda menggunakan metode cetak seperti laser engraving, sablon, maupun UV printing.',
+      },
+      {
+        id: 'faq-2',
+        q: 'Berapa minimum pemesanan (MOQ)?',
+        a: 'MOQ disesuaikan dengan kategori produk dan spesifikasi kustomisasi yang Anda butuhkan. Hubungi tim kami untuk detail tiap item.',
+      },
+      {
+        id: 'faq-3',
+        q: 'Berapa lama estimasi waktu pengerjaan?',
+        a: 'Waktu produksi disesuaikan dengan jumlah pesanan dan tingkat kustomisasi, dengan komitmen selesai tepat waktu sesuai deadline event perusahaan Anda.',
+      },
+      {
+        id: 'faq-4',
+        q: 'Apakah bisa melihat sampel produk secara langsung?',
+        a: 'Bisa. Anda dapat berkonsultasi dan menjadwalkan kunjungan ke store kami di Jakarta Utara untuk melihat sampel fisik secara langsung.',
+      },
+      {
+        id: 'faq-5',
+        q: 'Apakah melayani pengiriman ke luar kota?',
+        a: 'Ya, kami melayani pengiriman kebutuhan corporate ke berbagai kota di seluruh Indonesia melalui mitra ekspedisi tepercaya.',
+      },
+    ],
+  },
+  ctaBanner: {
+    tag: 'Kolaborasi Project',
+    title: 'Siap Mewujudkan\nMerchandise Corporate Anda?',
+    subtitle: 'Diskusikan konsep, spesifikasi kustomisasi, dan estimasi produksi langsung bersama tim spesialis kami.',
+    primaryLabel: 'Hubungi Tim Kami',
+    primaryWaText: 'Halo Paperink, saya ingin mendiskusikan kebutuhan merchandise corporate.',
+    secondaryLabel: 'Lihat Koleksi',
+    secondaryTarget: '#produk',
+    infoText: 'Proses Transparan · Tepat Waktu · Kualitas Terjamin',
+  },
+  footer: {
+    logoText: 'PAPER.INK',
+    description: 'Supplier merchandise & souvenir promosi corporate. Solusi satu pintu dari konsep hingga pengemasan premium.',
+    channelsTitle: 'Official Store & Media Sosial',
+    channelsDesc: 'Portofolio terbaru & sampel ready stock:',
+    channels: [
+      { id: 'ch-1', name: 'Instagram', handle: '@paperinkofficial_', href: 'https://www.instagram.com/paperinkofficial_', icon: 'instagram' },
+      { id: 'ch-2', name: 'Tokopedia', handle: 'Paperink Official', href: 'https://www.tokopedia.com/paperinksofficial', icon: 'tokopedia' },
+      { id: 'ch-3', name: 'Shopee', handle: 'paperink_official', href: 'https://shopee.co.id/paperink_official', icon: 'shopee' },
+    ],
+    contactTitle: 'Hubungi Kami',
+    phoneDisplay: '+62 878-0008-8006',
+    address: 'Komplek Perkantoran Grand Pluit Mall Blok C No 11,\nPenjaringan, Jakarta Utara',
+    hoursTitle: 'Jam Operasional',
+    hours: [
+      { id: 'hr-1', day: 'Senin – Jumat', time: '09.00 – 17.00 WIB' },
+      { id: 'hr-2', day: 'Sabtu', time: '09.00 – 15.00 WIB' },
+      { id: 'hr-3', day: 'Minggu', time: 'Tutup' },
+    ],
+    copyright: '© 2026 Paperink. All rights reserved.',
+  },
+};

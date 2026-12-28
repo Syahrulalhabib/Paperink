@@ -150,26 +150,39 @@
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0;
   z-index: 5;
   background: rgba(0, 0, 0, 0.38);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  padding: 6px 12px;
+  padding: 2px 8px;
   border-radius: 50px;
   border: 1px solid rgba(255, 255, 255, 0.18);
 }
 .hero-slider__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.4);
+  position: relative;
+  width: 24px;
+  height: 24px;
+  background: transparent;
   border: none;
   padding: 0;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.hero-slider__dot::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
   transition: all 0.25s var(--ease);
 }
 .hero-slider__dot.active {
+  width: 34px;
+}
+.hero-slider__dot.active::after {
   width: 24px;
   border-radius: 10px;
   background: #FFFFFF;
@@ -334,15 +347,22 @@ html.dark .hero__cta-btn:hover {
   .hero-slider__btn--next { right: 4px; }
   .hero-slider__dots {
     bottom: 6px;
-    padding: 3px 8px;
-    gap: 5px;
+    padding: 0 4px;
+    gap: 0;
   }
   .hero-slider__dot {
-    width: 5px;
-    height: 5px;
+    width: 24px;
+    height: 24px;
+  }
+  .hero-slider__dot::after {
+    width: 6px;
+    height: 6px;
   }
   .hero-slider__dot.active {
-    width: 14px;
+    width: 28px;
+  }
+  .hero-slider__dot.active::after {
+    width: 16px;
   }
   .hero__content {
     padding: 44px 0 52px;
@@ -395,15 +415,22 @@ html.dark .hero__cta-btn:hover {
   .hero-slider__btn--next { right: 3px; }
   .hero-slider__dots {
     bottom: 5px;
-    padding: 2px 6px;
-    gap: 4px;
+    padding: 0 3px;
+    gap: 0;
   }
   .hero-slider__dot {
-    width: 4px;
-    height: 4px;
+    width: 24px;
+    height: 24px;
+  }
+  .hero-slider__dot::after {
+    width: 5px;
+    height: 5px;
   }
   .hero-slider__dot.active {
-    width: 12px;
+    width: 26px;
+  }
+  .hero-slider__dot.active::after {
+    width: 14px;
   }
 }
 
